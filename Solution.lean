@@ -110,7 +110,7 @@ theorem erdos_46.variants.infinitely_many_disjoint :
     induction k with
     | zero => simp
     | succ k ih =>
-      refine Finset.Subset.trans ih ?_
+      refine Finset.Subset.trans (ih (Nat.le_add_right i k)) ?_
       rw [show i + (k + 1) = (i + k) + 1 by ring, hTsucc, hU]
       exact Finset.subset_union_left
   intro i j hij
@@ -157,7 +157,6 @@ theorem erdos_46.variants.positive_rat :
       push_cast
       rw [one_div, one_div, one_div, ← mul_inv]
       congr 1
-      push_cast
     rw [Finset.sum_congr rfl this, ← Finset.mul_sum, (hS i).2.1, mul_one]
   have hTmono : ∀ i, (𝓒 '' (T i : Set ℕ)).Subsingleton := by
     intro i
@@ -201,7 +200,7 @@ theorem erdos_46.variants.positive_rat :
   choose col hcol using hexcol
   -- pigeonhole: some colour occurs infinitely often
   have hcolrange : (Set.range col).Finite :=
-    h𝓒.subset (by rintro _ ⟨i, rfl⟩; obtain ⟨n, hn⟩ := hTne i; exact ⟨n, (hcol i n hn).symm⟩)
+    h𝓒.subset (by rintro _ ⟨i, rfl⟩; obtain ⟨n, hn⟩ := hTne i; exact ⟨n, hcol i n hn⟩)
   obtain ⟨c, hcinf⟩ : ∃ c, {i | col i = c}.Infinite := by
     by_contra h
     push_neg at h
@@ -209,10 +208,10 @@ theorem erdos_46.variants.positive_rat :
       have h1 : (Set.univ : Set ℕ) = ⋃ c ∈ Set.range col, {i | col i = c} := by
         ext i; simp
       rw [h1]
-      exact hcolrange.biUnion (fun c _ => Set.not_infinite.mp (h c))
+      exact hcolrange.biUnion (fun c _ => h c)
     exact Set.infinite_univ this
   -- pick a indices of colour c
-  obtain ⟨I, hIcard, hIsub⟩ := hcinf.exists_subset_card_eq a
+  obtain ⟨I, hIsub, hIcard⟩ := hcinf.exists_subset_card_eq a
   -- union over I
   refine ⟨I.biUnion T, ?_, ?_, ?_⟩
   · intro n hn
@@ -221,16 +220,14 @@ theorem erdos_46.variants.positive_rat :
     exact hT2 i n hn
   · rw [Finset.sum_biUnion (fun i _ j _ hij => hTdisj i j hij)]
     rw [Finset.sum_congr rfl (fun i _ => hTsum i)]
-    rw [Finset.sum_const, hIcard, nsmul_eq_mul]
-    rw [hqeq]
-    field_simp
+    rw [Finset.sum_const, hIcard, nsmul_eq_mul, hqeq, mul_one_div]
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     simp only [Finset.coe_biUnion, Set.biUnion_image] at hx hy
     obtain ⟨i, hiI, hxT⟩ := hx
     obtain ⟨j, hjI, hyT⟩ := hy
     have hxi : 𝓒 x = col i := hcol i x (by exact_mod_cast hxT)
     have hyj : 𝓒 y = col j := hcol j y (by exact_mod_cast hyT)
-    rw [hxi, hyj, hIsub hiI, hIsub hjI]
+    rw [hxi, hyj, hIsub (by exact_mod_cast hiI), hIsub (by exact_mod_cast hjI)]
 end Erdos46
 
 #print axioms Erdos46.erdos_46
