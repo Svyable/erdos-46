@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# DRAFT — not submitted. Palomar submission is Sven's per-action decision.
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 46: monochromatic unit-fraction solutions (Croot)"
+  description: >-
+    Lean 4 formalization of Erdős Problem 46 as stated in
+    google-deepmind/formal-conjectures (46.lean, main 9c07ad10):
+    erdos_46, variants.infinitely_many_disjoint and
+    variants.positive_rat. Croot 2003; Lean formalization by Bhavik
+    Mehta / Thomas Bloom ported in Solution/UnitFractions/ +
+    Solution/Port46.lean; disjoint and positive-rational variants
+    derived in Solution.lean. Classical formalization/port plus
+    corollaries — not new mathematics, not conditional.
+  authors: ["Bhavik Mehta", "Thomas Bloom", "Sven Hardy Benson"]
+  license: "unknown (b-mehta/unit-fractions and plby/lean-proofs carry no license file; original authors retain all rights in ported files)"
+  responsible_maintainers: ["Sven Hardy Benson"]
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11B05", "11P81"]
+sources:
+  - title: "On a coloring conjecture about unit fractions"
+    authors: ["Ernest S. Croot III"]
+    id: "Cr03"
+    type: "paper"
+    location: "Ann. of Math. (2) 157 (2003), 545-556"
+    relationship: "formalizes"
+    author_endorsement: "n/a"
+related_formalizations:
+  - id: "https://github.com/b-mehta/unit-fractions"
+    relationship: "adapts"
+    note: "Via plby/lean-proofs src/latest/UnitFractions/ + ErdosProblems/Erdos46.lean; import paths and namespace renamed only, see PORT-CHANGES.md. No license file in either source repo (checked 2026-12-11)."
