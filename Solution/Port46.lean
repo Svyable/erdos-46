@@ -97,7 +97,7 @@ theorem erdos_46_port :
     simpa [B] using (upper_density_preserved (A := Acol a) (S := ({0, 1} : Finset ℕ)))
   have hB : 0 < upper_density B := by
     rwa [← hpres]
-  rcases Erdos298.erdos298 B hB with ⟨S, hS, hrecS⟩
+  rcases UnitFractions.unit_fractions_upper_density B hB with ⟨S, hS, hrecS⟩
   refine ⟨S, ?_, hrecS, a, ?_⟩
   · intro n hn
     have hnB : n ∈ B := hS hn
@@ -112,4 +112,3 @@ theorem erdos_46_port :
 
 end Erdos46Port
 
-alias _root_.Erdos46.erdos46 := _root_.Erdos46.erdos_46
