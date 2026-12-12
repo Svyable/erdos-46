@@ -156,7 +156,6 @@ theorem erdos_46.variants.positive_rat :
       have hn2 := (hS i).1 n hn
       push_cast
       rw [one_div, one_div, one_div, ← mul_inv]
-      congr 1
     rw [Finset.sum_congr rfl this, ← Finset.mul_sum, (hS i).2.1, mul_one]
   have hTmono : ∀ i, (𝓒 '' (T i : Set ℕ)).Subsingleton := by
     intro i
@@ -222,11 +221,11 @@ theorem erdos_46.variants.positive_rat :
     rw [Finset.sum_congr rfl (fun i _ => hTsum i)]
     rw [Finset.sum_const, hIcard, nsmul_eq_mul, hqeq, mul_one_div]
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    simp only [Finset.coe_biUnion, Set.biUnion_image] at hx hy
+    simp only [Finset.mem_coe, Finset.mem_biUnion] at hx hy
     obtain ⟨i, hiI, hxT⟩ := hx
     obtain ⟨j, hjI, hyT⟩ := hy
-    have hxi : 𝓒 x = col i := hcol i x (by exact_mod_cast hxT)
-    have hyj : 𝓒 y = col j := hcol j y (by exact_mod_cast hyT)
+    have hxi : 𝓒 x = col i := hcol i x hxT
+    have hyj : 𝓒 y = col j := hcol j y hyT
     rw [hxi, hyj, hIsub (by exact_mod_cast hiI), hIsub (by exact_mod_cast hjI)]
 end Erdos46
 
