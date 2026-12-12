@@ -35,7 +35,7 @@ theorem erdos_46 :
   have h1 := ha x hxS
   have h2 := ha y hyS
   simp only [Int.toNat_natCast] at h1 h2
-  rw [← h1, ← h2]
+  exact (congrArg Subtype.val h1).trans (congrArg Subtype.val h2).symm
 
 lemma exists_disjoint_from (𝓒 : ℕ → ℕ) (h𝓒 : (Set.range 𝓒).Finite) (T : Finset ℕ) :
     ∃ S : Finset ℕ, Disjoint S T ∧ (∀ n ∈ S, 2 ≤ n) ∧
@@ -46,7 +46,7 @@ lemma exists_disjoint_from (𝓒 : ℕ → ℕ) (h𝓒 : (Set.range 𝓒).Finite
   have hfin : (Set.range 𝓒').Finite := by
     apply Set.Finite.subset (s := (fun p : ℕ × ℕ => Nat.pair p.1 p.2) ''
       (Set.range 𝓒 ×ˢ (insert 0 (↑(T.image (· + 1)) : Set ℕ))))
-    · exact Set.Finite.image _ (h𝓒.prod (Set.finite_insert _ (Finset.finite_toSet _)))
+    · exact Set.Finite.image _ (h𝓒.prod (Set.finite_insert.mpr (Finset.finite_toSet _)))
     · rintro _ ⟨n, rfl⟩
       refine ⟨(𝓒 n, if n ∈ T then n + 1 else 0), ⟨⟨n, rfl⟩, ?_⟩, rfl⟩
       by_cases hn : n ∈ T
@@ -106,13 +106,13 @@ theorem erdos_46.variants.infinitely_many_disjoint :
   refine ⟨fun n => S (T n), ?_, fun n => ⟨h2 (T n), hsum (T n), hmono (T n)⟩⟩
   have hTmono : ∀ {i j}, i ≤ j → T i ⊆ T j := by
     intro i j hij
-    induction j with
-    | zero => have : i = 0 := by omega; subst this; exact Finset.Subset.refl _
-    | succ j ih =>
-      by_cases h : i ≤ j
-      · exact Finset.Subset.trans (ih h) (by
-          rw [hTsucc, hU]; exact Finset.subset_union_left)
-      · have : i = j + 1 := by omega; subst this; exact Finset.Subset.refl _
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hij
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      refine Finset.Subset.trans ih ?_
+      rw [show i + (k + 1) = (i + k) + 1 by ring, hTsucc, hU]
+      exact Finset.subset_union_left
   intro i j hij
   wlog hlt : i < j generalizing i j
   · exact (this j i (Ne.symm hij) (by omega)).symm
@@ -136,7 +136,10 @@ theorem erdos_46.variants.positive_rat :
       rw [← Rat.num_pos] at hq; exact hq
     omega
   have hqeq : q = a / b := by
-    rw [ha, hb, Int.toNat_of_nonneg (le_of_lt (Rat.num_pos.mpr hq))]
+    have hnum : (a : ℚ) = q.num := by
+      rw [ha]
+      exact_mod_cast Int.toNat_of_nonneg (le_of_lt (Rat.num_pos.mpr hq))
+    rw [hnum, hb]
     exact (Rat.num_div_den q).symm
   -- disjoint solutions for the scaled colouring n ↦ 𝓒 (b * n)
   obtain ⟨S, hSdisj, hS⟩ := erdos_46.variants.infinitely_many_disjoint
@@ -154,7 +157,7 @@ theorem erdos_46.variants.positive_rat :
       push_cast
       rw [one_div, one_div, one_div, ← mul_inv]
       congr 1
-      push_cast; ring
+      push_cast
     rw [Finset.sum_congr rfl this, ← Finset.mul_sum, (hS i).2.1, mul_one]
   have hTmono : ∀ i, (𝓒 '' (T i : Set ℕ)).Subsingleton := by
     intro i
@@ -185,14 +188,17 @@ theorem erdos_46.variants.positive_rat :
     intro i
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty] at h
-    rw [h] at hTsum
-    simp at hTsum
-    have : (0 : ℚ) < 1 / b := by positivity
-    rw [← hTsum i] at this
-    simp at this
-  choose col hcol using fun i => by
+    have hsumi := hTsum i
+    rw [h] at hsumi
+    simp at hsumi
+    have hpos : (0 : ℚ) < 1 / b := by positivity
+    rw [← hsumi] at hpos
+    simp at hpos
+  have hexcol : ∀ i, ∃ c, ∀ m ∈ T i, 𝓒 m = c := by
+    intro i
     obtain ⟨n, hn⟩ := hTne i
     exact ⟨𝓒 n, fun m hm => hTmono i ⟨m, by exact_mod_cast hm, rfl⟩ ⟨n, by exact_mod_cast hn, rfl⟩⟩
+  choose col hcol using hexcol
   -- pigeonhole: some colour occurs infinitely often
   have hcolrange : (Set.range col).Finite :=
     h𝓒.subset (by rintro _ ⟨i, rfl⟩; obtain ⟨n, hn⟩ := hTne i; exact ⟨n, (hcol i n hn).symm⟩)
